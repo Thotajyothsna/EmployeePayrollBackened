@@ -1,0 +1,74 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@using System.Security.Claims
+@model IEnumerable<Model_Layer_Emp.Models.Employee>
+
+@{
+    ViewBag.Title = "Employees";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var currentUserIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    int.TryParse(currentUserIdClaim ?? "0", out int currentUserId);
+}
+
+<h2>Employees</h2>
+
+<div class="mb-3">
+    @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+    {
+        <a class="btn btn-success" asp-controller="Employee" asp-action="Create">Add Employee</a>
+    }
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Department</th>
+            <th>Country</th>
+            <th>Salary</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Name</td>
+                <td>@e.Age</td>
+                <td>@e.Department</td>
+                <td>@e.Country</td>
+                <td>
+                    @* Show salary only to Admin/HR and owner *@
+                    @if (User.IsInRole("Admin") || User.IsInRole("HR") || e.UserId == currentUserId)
+                    {
+                        @String.Format("{0:C}", e.Salary)
+                    }
+                    else
+                    {
+                        <em>Restricted</em>
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-info" asp-controller="Employee" asp-action="Profile" asp-route-id="@e.Id">View</a>
+
+                    @* Edit: Admin & HR can edit any; Employee can edit own *@
+                    @if (User.IsInRole("Admin") || User.IsInRole("HR") || (User.IsInRole("Employee") && e.UserId == currentUserId))
+                    {
+                        <a class="btn btn-sm btn-warning" asp-controller="Employee" asp-action="Edit" asp-route-id="@e.Id">Edit</a>
+                    }
+
+                    @* Delete: show only to Admin and HR (controller will enforce HR cannot delete Admin data) *@
+                    @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+                    {
+                        <a class="btn btn-sm btn-danger" asp-controller="Employee" asp-action="Delete" asp-route-id="@e.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

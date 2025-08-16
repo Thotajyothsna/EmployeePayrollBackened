@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\Reinforcement_Employee_MVC.props" />
+</Project>
